@@ -139,6 +139,9 @@ pub struct Feature {
     /// Roles pinned to a commit; see `Pin`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pins: Vec<Pin>,
+    /// The user's own mark, set by `feature highlight`; see `ops::highlight`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub highlighted: bool,
 }
 
 pub fn now_rfc3339() -> String {
@@ -158,6 +161,7 @@ impl Feature {
             created: now_rfc3339(),
             changes: Vec::new(),
             pins: Vec::new(),
+            highlighted: false,
         }
     }
 

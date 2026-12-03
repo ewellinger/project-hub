@@ -110,6 +110,11 @@ pub enum Action {
         feature: String,
         force: bool,
     },
+    /// `feature highlight`, or `--off` when `on` is false.
+    Highlight {
+        feature: String,
+        on: bool,
+    },
     Remove {
         feature: String,
     },
@@ -134,6 +139,7 @@ impl Action {
             | Action::Unfreeze { feature, .. }
             | Action::Refreeze { feature, .. }
             | Action::Finish { feature, .. }
+            | Action::Highlight { feature, .. }
             | Action::Remove { feature }
             | Action::Pull {
                 row: RowId::Feature(feature),
@@ -156,6 +162,7 @@ impl fmt::Display for Action {
             Action::Unfreeze { role, .. } => write!(f, "unfreeze {role}"),
             Action::Refreeze { role, .. } => write!(f, "refreeze {role}"),
             Action::Finish { feature, .. } => write!(f, "finish {feature}"),
+            Action::Highlight { feature, .. } => write!(f, "highlight {feature}"),
             Action::Remove { feature } => write!(f, "remove {feature}"),
             Action::Pull { row: RowId::Base } => write!(f, "pull base"),
             Action::Pull {
@@ -327,6 +334,8 @@ pub struct App {
     /// Every feature the list returned; `rows` is the visible subset.
     features: Vec<FeatureSummary>,
     pub show_finished: bool,
+    /// Show only features marked with `feature highlight`.
+    pub only_highlighted: bool,
     pub rows: Vec<Row>,
     pub selected: usize,
     /// Last good report per row.
@@ -371,6 +380,7 @@ impl App {
             tmux_on: true,
             features: Vec::new(),
             show_finished: false,
+            only_highlighted: false,
             rows: Vec::new(),
             selected: 0,
             cache: HashMap::new(),
@@ -635,7 +645,8 @@ impl App {
         self.rebuild_rows(keep.as_ref());
     }
 
-    /// Base row first, then every feature that passes the finished filter.
+    /// Base row first, then every feature that passes the finished and
+    /// highlighted filters.
     /// Cached reports for rows that survive stay; state for rows that left
     /// the list is pruned.
     pub fn rebuild_rows(&mut self, keep: Option<&RowId>) {
@@ -647,6 +658,7 @@ impl App {
             self.features
                 .iter()
                 .filter(|s| self.show_finished || s.status == FeatureStatus::Open)
+                .filter(|s| !self.only_highlighted || s.highlighted)
                 .map(|s| Row {
                     id: RowId::Feature(s.name.clone()),
                     summary: Some(s.clone()),
@@ -883,7 +895,8 @@ impl App {
                 vec![Effect::ReloadList]
             }
             // The row is gone on success; a refusal leaves it as it was.
-            Action::Remove { .. } => vec![Effect::ReloadList],
+            // The mark lives in the list's summaries, not the row's report.
+            Action::Remove { .. } | Action::Highlight { .. } => vec![Effect::ReloadList],
             Action::Pull { row } => self.request_fresh(row.clone()),
             other => {
                 let name = other.feature().expect("not a start").to_string();
@@ -906,6 +919,7 @@ mod tests {
             name: name.into(),
             checkout: name.into(),
             status,
+            highlighted: false,
             roles: vec![RoleSummary {
                 role: "api".into(),
                 branch: format!("feature/{name}"),
@@ -1466,6 +1480,44 @@ mod tests {
                 .as_ref()
                 .is_some_and(|f| f.is_error && f.text == "feature 'old' is finished")
         );
+    }
+
+    #[test]
+    fn h_toggles_the_highlight_and_capital_h_filters_to_it() {
+        let mut a = app();
+        assert!(a.update(key(KeyCode::Char('h'))).is_empty(), "base row");
+        a.update(key(KeyCode::Char('j'))); // alpha
+        let on = Action::Highlight {
+            feature: "alpha".into(),
+            on: true,
+        };
+        assert_eq!(
+            a.update(key(KeyCode::Char('h'))),
+            vec![Effect::Run(on.clone())]
+        );
+        let effects = a.update(Event::Done {
+            action: on,
+            result: Ok(vec!["Feature 'alpha' highlighted".into()]),
+        });
+        assert_eq!(effects, vec![Effect::ReloadList]);
+
+        let mut marked = summary("alpha", FeatureStatus::Open);
+        marked.highlighted = true;
+        let mut a = App::new("acme", vec![marked, summary("beta", FeatureStatus::Open)]);
+        a.update(key(KeyCode::Char('j'))); // alpha
+        assert_eq!(
+            a.update(key(KeyCode::Char('h'))),
+            vec![Effect::Run(Action::Highlight {
+                feature: "alpha".into(),
+                on: false,
+            })]
+        );
+        a.running = None;
+        a.update(key(KeyCode::Char('H')));
+        let ids: Vec<&RowId> = a.rows.iter().map(|r| &r.id).collect();
+        assert_eq!(ids, [&RowId::Base, &RowId::Feature("alpha".into())]);
+        a.update(key(KeyCode::Char('H')));
+        assert_eq!(a.rows.len(), 3);
     }
 
     #[test]

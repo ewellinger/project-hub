@@ -301,6 +301,15 @@ enum FeatureCommand {
         #[arg(long)]
         feature: Option<String>,
     },
+    /// Mark a feature as one of your own: `feature list` and the dashboard show and filter by the mark
+    Highlight {
+        /// Remove the mark instead
+        #[arg(long)]
+        off: bool,
+        /// Feature name; inferred from the hub worktree when omitted
+        #[arg(long)]
+        feature: Option<String>,
+    },
     /// Close a role's open change: remove its worktree, keep the branch
     Merged {
         /// Role whose change merged
@@ -342,6 +351,9 @@ enum FeatureCommand {
         /// Include finished features
         #[arg(long)]
         all: bool,
+        /// Only features marked with `feature highlight`
+        #[arg(long)]
+        highlighted: bool,
         /// Print as JSON
         #[arg(long)]
         json: bool,
@@ -707,6 +719,10 @@ fn run(cli: Cli) -> Result<Vec<String>> {
                 FeatureCommand::Viewed { role, feature } => {
                     ops::viewed::viewed(&hub, &hub.resolve_feature(feature.as_deref())?, &role)
                 }
+                FeatureCommand::Highlight { off, feature } => hub.with_lock(|hub| {
+                    let mut f = hub.resolve_feature(feature.as_deref())?;
+                    ops::highlight::highlight(hub, &mut f, !off)
+                }),
                 FeatureCommand::Merged {
                     role,
                     feature,
@@ -730,7 +746,12 @@ fn run(cli: Cli) -> Result<Vec<String>> {
                 FeatureCommand::Remove { name } => {
                     hub.with_lock(|hub| ops::remove::remove(hub, &hub.load_feature(&name)?))
                 }
-                FeatureCommand::List { all, json, refresh } => {
+                FeatureCommand::List {
+                    all,
+                    highlighted,
+                    json,
+                    refresh,
+                } => {
                     let warnings = if refresh {
                         match ops::review_state::refresh_all(&hub) {
                             Ok(done) => done.warnings,
@@ -741,6 +762,7 @@ fn run(cli: Cli) -> Result<Vec<String>> {
                     };
                     let warnings = warnings.iter().map(|w| format!("warning: {w}"));
                     let mut summaries = ops::list::list(&hub)?;
+                    summaries.retain(|s| !highlighted || s.highlighted);
                     let hidden = if all {
                         0
                     } else {

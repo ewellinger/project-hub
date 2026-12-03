@@ -40,10 +40,16 @@ pub(super) fn render_list(app: &App, frame: &mut Frame, area: Rect) {
         .map(|row| match &row.summary {
             None => ListItem::new("base"),
             Some(s) if s.status == FeatureStatus::Finished => {
-                ListItem::new(Line::styled(format!("{}  finished", s.name), dim))
+                let mark = if s.highlighted { "★ " } else { "" };
+                ListItem::new(Line::styled(format!("{mark}{}  finished", s.name), dim))
             }
             Some(s) => {
-                let mut text = vec![Line::from(s.name.clone())];
+                let name = if s.highlighted {
+                    Line::styled(format!("★ {}", s.name), Style::new().fg(Color::Cyan))
+                } else {
+                    Line::from(s.name.clone())
+                };
+                let mut text = vec![name];
                 text.extend(s.roles.iter().filter(|r| r.stage.is_open()).map(|r| {
                     let line = stage_line(&r.role, r.review.as_ref(), r.stage.as_str(), inner);
                     if r.viewed_quiet { dim_role(line) } else { line }
@@ -58,7 +64,11 @@ pub(super) fn render_list(app: &App, frame: &mut Frame, area: Rect) {
         })
         .collect();
     let list = List::new(items)
-        .block(Block::bordered().title(" features "))
+        .block(Block::bordered().title(if app.only_highlighted {
+            " features ★ "
+        } else {
+            " features "
+        }))
         .highlight_symbol("▸ ")
         .highlight_style(Style::new().add_modifier(Modifier::BOLD | Modifier::REVERSED));
     let mut state = ListState::default().with_selected(Some(app.selected));

@@ -77,6 +77,11 @@ pub const DASHBOARD_HELP: &[(&str, &str)] = &[
     ("n", "start a new feature"),
     ("a", "show or hide finished features"),
     (
+        "h",
+        "highlight the selected feature, or remove its highlight",
+    ),
+    ("H", "show only highlighted features, or all of them"),
+    (
         "r",
         "reload the list and refresh the selected row, with its review state",
     ),

@@ -226,7 +226,8 @@ creates in that repo, with `{feature}` substituted; it defaults to
 | `hub feature dropped ROLE [--force]` | Close the change as abandoned: remove its worktree, keep the branch |
 | `hub feature finish [--force]` | Remove every worktree and the session; keep every branch. Refuses while a role is `working` or `review` unless `--force`, which also removes dirty worktrees |
 | `hub feature remove NAME` | Free a finished feature's name for reuse: delete its local member branches (each marked merged or dropped, or contained in its base, and gone from origin), its hub branch (nothing beyond `main`), and its record; any refusal changes nothing |
-| `hub feature list [--all] [--refresh] [--json]` | Open features with the stage of each role, a review word after a role in review (`api:review(ci failed)`), and frozen roles as `ROLE:frozen`; `--all` includes finished ones; `--refresh` reads review state from the forge for every open feature first |
+| `hub feature highlight [--off]` | Mark the feature as one of your own, for example to tell it from features that only review other people's work; `--off` removes the mark. The mark is local to this machine |
+| `hub feature list [--all] [--highlighted] [--refresh] [--json]` | Open features with the stage of each role, a review word after a role in review (`api:review(ci failed)`), and frozen roles as `ROLE:frozen`; `--all` includes finished ones; `--highlighted` keeps only features marked with `feature highlight`, which show as `NAME *`; `--refresh` reads review state from the forge for every open feature first |
 | `hub status [--feature N] [--base] [--json] [--no-fetch]` | Compare feature state, or base checkouts from any hub worktree, with reality; `--no-fetch` skips the git fetches; merged or dropped roles and finished features list under `Completed`; a feature's merge and pull requests list in a review section; exit 30 on structural drift |
 | `hub pull [--feature N] [--base]` | Fast-forward each role's checkout to its copy on origin: the base checkouts from the main hub, the feature's open changes from a feature worktree; a checkout that cannot simply move forward is reported and left alone |
 | `hub config [--json]` / `hub config set KEY VALUE` / `hub config unset KEY` | Show each config key with its value and source / validate and write a key / remove it; works outside a hub |
@@ -584,6 +585,8 @@ dashboard with that feature selected.
 | `Enter` | open the selected feature's view |
 | `n` | start a new feature: name, roles, a branch per role, summary, then `feature start` |
 | `a` | show or hide finished features |
+| `h` | highlight the selected feature (a `★` before its name), or remove its highlight |
+| `H` | show only highlighted features, or all of them |
 | `r` | reload the feature list and refresh the selected row, with its review state |
 | `R` | read review state for every open feature |
 | `o` | open the selected row's workspace in the editor (base workspace on the base row) |

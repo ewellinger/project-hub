@@ -30,6 +30,8 @@ pub struct FeatureSummary {
     pub name: String,
     pub checkout: String,
     pub status: FeatureStatus,
+    /// Marked with `feature highlight`.
+    pub highlighted: bool,
     /// Latest change per role, in manifest order.
     pub roles: Vec<RoleSummary>,
     /// Frozen reference roles, in record order.
@@ -88,6 +90,7 @@ pub fn list(hub: &Hub) -> Result<Vec<FeatureSummary>> {
                 name: f.name,
                 checkout: f.checkout,
                 status: f.status,
+                highlighted: f.highlighted,
                 roles,
                 frozen,
             }
@@ -116,7 +119,11 @@ pub fn render_table(summaries: &[FeatureSummary]) -> Vec<String> {
                 FeatureStatus::Finished => "finished",
             };
             vec![
-                s.name.clone(),
+                if s.highlighted {
+                    format!("{} *", s.name)
+                } else {
+                    s.name.clone()
+                },
                 status.to_string(),
                 s.checkout.clone(),
                 roles,
