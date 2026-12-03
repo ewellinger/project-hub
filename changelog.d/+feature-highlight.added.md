@@ -1,0 +1,1 @@
+`hub feature highlight [--off]` marks a feature as one of your own: the dashboard shows it with a `★` after its name (`h` toggles, `H` shows only highlighted features), and `hub feature list` marks it `NAME *`, reports `highlighted` in `--json`, and filters with `--highlighted`.

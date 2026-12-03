@@ -67,6 +67,48 @@ fn list_shows_open_features_first_with_role_stages() {
 }
 
 #[test]
+fn highlight_marks_a_feature_and_list_filters_by_it() {
+    let (fx, hub) = world();
+    fx.hub(&hub, &["feature", "start", "other"])
+        .assert()
+        .success();
+    fx.hub(&hub, &["feature", "highlight", "--feature", "feat-1"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Feature 'feat-1' highlighted"));
+
+    let text = stdout(&fx, &hub, &["feature", "list"]);
+    assert!(
+        text.contains("feat-1 *") && text.contains("other"),
+        "{text}"
+    );
+    let text = stdout(&fx, &hub, &["feature", "list", "--highlighted"]);
+    assert!(
+        text.contains("feat-1 *") && !text.contains("other"),
+        "{text}"
+    );
+    let json: serde_json::Value =
+        serde_json::from_str(&stdout(&fx, &hub, &["feature", "list", "--json"])).unwrap();
+    assert_eq!(json[0]["name"], "feat-1");
+    assert_eq!(json[0]["highlighted"], true);
+    assert_eq!(json[1]["highlighted"], false);
+
+    fx.hub(
+        &hub,
+        &["feature", "highlight", "--off", "--feature", "feat-1"],
+    )
+    .assert()
+    .success();
+    let json: serde_json::Value = serde_json::from_str(&stdout(
+        &fx,
+        &hub,
+        &["feature", "list", "--highlighted", "--json"],
+    ))
+    .unwrap();
+    assert_eq!(json.as_array().unwrap().len(), 0);
+}
+
+#[test]
 fn list_hints_at_all_when_only_finished_features_exist() {
     let (fx, hub) = world();
     fx.hub(

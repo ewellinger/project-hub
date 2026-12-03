@@ -321,6 +321,7 @@ pub(crate) mod tests {
             name: name.into(),
             checkout: format!("acme-{name}"),
             status: FeatureStatus::Open,
+            highlighted: false,
             roles: vec![RoleSummary {
                 role: "api".into(),
                 branch: "feature/x".into(),

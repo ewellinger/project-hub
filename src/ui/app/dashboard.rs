@@ -57,6 +57,22 @@ impl App {
                 self.rebuild_rows(Some(&keep));
                 Vec::new()
             }
+            KeyCode::Char('h') => {
+                let row = self.selected_row().summary.as_ref();
+                match row.map(|s| (s.name.clone(), !s.highlighted)) {
+                    None => {
+                        self.say("base is not a feature".into(), true);
+                        Vec::new()
+                    }
+                    Some((feature, on)) => self.run(Action::Highlight { feature, on }),
+                }
+            }
+            KeyCode::Char('H') => {
+                let keep = self.selected_row().id.clone();
+                self.only_highlighted = !self.only_highlighted;
+                self.rebuild_rows(Some(&keep));
+                Vec::new()
+            }
             KeyCode::Char('o') => {
                 let row = self.selected_row();
                 match &row.summary {

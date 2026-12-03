@@ -293,6 +293,7 @@ mod tests {
             name: name.into(),
             checkout: format!("acme-{name}"),
             status,
+            highlighted: false,
             roles: vec![
                 RoleSummary {
                     role: "api".into(),

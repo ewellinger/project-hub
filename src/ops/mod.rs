@@ -2,6 +2,7 @@ pub mod add;
 pub mod config;
 pub mod finish;
 pub mod freeze;
+pub mod highlight;
 pub mod init;
 pub mod list;
 pub mod merged;
