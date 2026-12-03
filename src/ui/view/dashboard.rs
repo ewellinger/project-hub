@@ -40,12 +40,12 @@ pub(super) fn render_list(app: &App, frame: &mut Frame, area: Rect) {
         .map(|row| match &row.summary {
             None => ListItem::new("base"),
             Some(s) if s.status == FeatureStatus::Finished => {
-                let mark = if s.highlighted { "★ " } else { "" };
-                ListItem::new(Line::styled(format!("{mark}{}  finished", s.name), dim))
+                let mark = if s.highlighted { " ★" } else { "" };
+                ListItem::new(Line::styled(format!("{}{mark}  finished", s.name), dim))
             }
             Some(s) => {
                 let name = if s.highlighted {
-                    Line::styled(format!("★ {}", s.name), Style::new().fg(Color::Cyan))
+                    Line::styled(format!("{} ★", s.name), Style::new().fg(Color::Cyan))
                 } else {
                     Line::from(s.name.clone())
                 };

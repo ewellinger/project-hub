@@ -585,7 +585,7 @@ dashboard with that feature selected.
 | `Enter` | open the selected feature's view |
 | `n` | start a new feature: name, roles, a branch per role, summary, then `feature start` |
 | `a` | show or hide finished features |
-| `h` | highlight the selected feature (a `★` before its name), or remove its highlight |
+| `h` | highlight the selected feature (a `★` after its name), or remove its highlight |
 | `H` | show only highlighted features, or all of them |
 | `r` | reload the feature list and refresh the selected row, with its review state |
 | `R` | read review state for every open feature |
