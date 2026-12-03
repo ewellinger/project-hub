@@ -8,6 +8,13 @@ file by [towncrier](https://towncrier.readthedocs.io/) when a release is cut.
 
 <!-- towncrier release notes start -->
 
+## [0.30.0] - 2026-12-02
+
+### Added
+
+- `hub feature highlight [--off]` marks a feature as one of your own: the dashboard shows it with a `★` after its name (`h` toggles, `H` shows only highlighted features), and `hub feature list` marks it `NAME *`, reports `highlighted` in `--json`, and filters with `--highlighted`.
+
+
 ## [0.29.0] - 2026-11-11
 
 ### Added
